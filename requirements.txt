@@ -1,0 +1,4 @@
+google-generativeai>=0.7.0
+pymongo>=4.6.0
+python-dotenv>=1.0.1
+pandas>=2.2.0

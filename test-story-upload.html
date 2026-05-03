@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Story Upload</title>
+</head>
+<body>
+    <h1>Test Story Upload</h1>
+    <input type="file" id="fileInput" accept="image/*,video/*">
+    <button onclick="uploadStory()">Upload Story</button>
+    <div id="result"></div>
+
+    <script>
+        async function uploadStory() {
+            const fileInput = document.getElementById('fileInput');
+            const resultDiv = document.getElementById('result');
+            
+            if (!fileInput.files[0]) {
+                resultDiv.innerHTML = 'Please select a file';
+                return;
+            }
+
+            const file = fileInput.files[0];
+            const reader = new FileReader();
+            
+            reader.onloadend = async () => {
+                try {
+                    const base64Data = reader.result;
+                    const mediaType = file.type.startsWith('image/') ? 'image' : 'video';
+                    
+                    console.log('Uploading:', {
+                        size: base64Data.length,
+                        type: mediaType
+                    });
+                    
+                    const response = await fetch('http://localhost:3001/api/stories', {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json'
+                        },
+                        body: JSON.stringify({
+                            userId: 'test_user',
+                            username: 'test_username',
+                            avatar: 'https://i.pravatar.cc/150',
+                            mediaUrl: base64Data,
+                            mediaType: mediaType
+                        })
+                    });
+                    
+                    if (response.ok) {
+                        const data = await response.json();
+                        resultDiv.innerHTML = '✅ Success! Story ID: ' + data._id;
+                        console.log('Success:', data);
+                    } else {
+                        const error = await response.json();
+                        resultDiv.innerHTML = '❌ Error: ' + (error.error || response.statusText);
+                        console.error('Error:', error);
+                    }
+                } catch (error) {
+                    resultDiv.innerHTML = '❌ Exception: ' + error.message;
+                    console.error('Exception:', error);
+                }
+            };
+            
+            reader.readAsDataURL(file);
+        }
+    </script>
+</body>
+</html>

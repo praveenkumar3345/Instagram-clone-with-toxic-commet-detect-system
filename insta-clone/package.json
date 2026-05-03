@@ -1,0 +1,14 @@
+{
+  "name": "insta-clone-root",
+  "version": "1.0.0",
+  "description": "Instagram Clone - Root Package",
+  "scripts": {
+    "install-all": "cd server && npm install && cd ../insta-clone && npm install",
+    "dev": "concurrently \"npm run dev:server\" \"npm run dev:client\"",
+    "dev:server": "cd server && npm run dev",
+    "dev:client": "cd insta-clone && npm run dev"
+  },
+  "devDependencies": {
+    "concurrently": "^8.2.2"
+  }
+}
